@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ABSENSI HARIAN — Login, ID, Keterangan & Jam Absen</title>
+<meta name="description" content="Sistem absensi harian: login ID karyawan, keterangan kehadiran, jam absen masuk/keluar, foto berstempel waktu, dan panel admin." />
+<meta property="og:title" content="ABSENSI HARIAN" />
+<meta property="og:description" content="Absensi karyawan: ID, keterangan absen, jam absen, foto stempel waktu." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Inter+Tight:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --navy:#0f2a43; --navy-2:#163a5c; --teal:#0f9b8e; --teal-dark:#0b7d72;
+    --bg:#f4f7f9; --card:#ffffff; --border:#dfe6ec; --text:#132433; --muted:#5f7385;
+    --hadir:#0f9b8e; --izin:#2563eb; --sakit:#d97706; --alfa:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Inter Tight",system-ui,sans-serif}
+  h1,h2,h3,.brandfont{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:800}
+  .wrap{max-width:1040px;margin:0 auto;padding:22px 18px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 6px 20px rgba(15,42,67,.06)}
+  .brandbar{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;background:#fff;color:inherit;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(15,155,142,.35);border-color:var(--teal)}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .btn{background:var(--teal);color:#fff}
+  .btn:hover{background:var(--teal-dark)}
+  .btn-ghost{background:#eef2f6;color:var(--text)}
+  .btn-dark{background:var(--navy);color:#fff}
+  .btn:disabled,.btn-dark:disabled{opacity:.5;cursor:not-allowed}
+  .grid2{display:grid;gap:24px}
+  @media(min-width:900px){.grid2{grid-template-columns:1fr 1fr;align-items:center}}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;color:var(--teal-dark);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
+  .muted{color:var(--muted)}
+  .feats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));list-style:none;padding:0;margin:22px 0 0}
+  .feats li{border:1px solid var(--border);background:#fff;border-radius:12px;padding:12px;font-size:14px;font-weight:600}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
+  .b-Hadir{background:var(--hadir)}.b-Izin{background:var(--izin)}.b-Sakit{background:var(--sakit)}.b-Alfa{background:var(--alfa)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .scroll{overflow-x:auto}
+  .clock{font-family:"Plus Jakarta Sans";font-size:34px;font-weight:800;letter-spacing:.02em}
+  .stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .stat{border:1px solid var(--border);border-radius:12px;padding:12px;background:#fff}
+  .stat b{display:block;font-size:24px;font-family:"Plus Jakarta Sans"}
+  video,canvas.prev,img.shot{width:100%;max-width:320px;border-radius:12px;background:#0b1420;display:block}
+  .thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+  .hide{display:none!important}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:90vw}
+  #toast.show{opacity:1}
+  #toast.err{background:#b91c1c}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<main id="view-login">
+  <div class="wrap grid2" style="min-height:100vh">
+    <section>
+      <span class="pill">📅 Sistem Absensi Siswa</span>
+      <h1 style="font-size:2.4rem;line-height:1.12;margin:18px 0 0">ABSENSI HARIAN</h1>
+      <p class="muted" style="max-width:440px">Cukup masukkan ID karyawan untuk mencatat jam masuk, jam keluar, keterangan kehadiran, serta foto selfie berstempel waktu otomatis.</p>
+      <ul class="feats">
+        <li>🕒 Jam absen otomatis</li>
+        <li>🛡️ Keterangan kehadiran</li>
+        <li>📷 Foto stempel waktu</li>
+      </ul>
+    </section>
+    <section class="card" style="overflow:hidden">
+      <div class="brandbar" style="padding:22px">
+        <h2 style="margin:0;font-size:1.25rem">Login Absensi</h2>
+        <p style="margin:6px 0 0;font-size:14px;opacity:.85">Gunakan ID karyawan yang diberikan HRD.</p>
+      </div>
+      <form id="form-login" style="display:grid;gap:16px;padding:22px">
+        <div>
+          <label for="employeeId">ID Karyawan</label>
+          <input id="employeeId" placeholder="Contoh: KRY-001" maxlength="20" autocomplete="off" style="text-transform:uppercase" />
+        </div>
+        <div>
+          <label for="nama">Nama Lengkap</label>
+          <input id="nama" placeholder="Nama sesuai data karyawan" maxlength="60" autocomplete="name" />
+        </div>
+        <button class="btn" type="submit" style="justify-content:center">➜ Masuk</button>
+        <p class="muted" style="text-align:center;font-size:12px;margin:0">Login admin: masukkan ID <b style="color:var(--text)">ADMIN</b> untuk melihat absensi semua karyawan.</p>
+      </form>
+    </section>
+  </div>
+</main>
+
+<!-- ============ ABSEN KARYAWAN ============ -->
+<main id="view-absen" class="hide">
+  <header class="brandbar">
+    <div class="wrap row">
+      <div>
+        <p style="margin:0;font-size:13px;opacity:.8" id="u-id">—</p>
+        <h1 style="margin:2px 0 0;font-size:1.15rem" id="u-nama">—</h1>
+      </div>
+      <button class="btn-ghost" onclick="logout()">⏻ Keluar</button>
+    </div>
+  </header>
+  <div class="wrap" style="display:grid;gap:20px">
+    <section class="card" style="padding:20px">
+      <div class="row">
+        <div>
+          <p class="muted" style="margin:0;font-size:13px" id="tgl-hari-ini">—</p>
+          <div class="clock" id="jam-live">--:--:--</div>
+        </div>
+        <div id="status-hari-ini" class="muted" style="font-size:14px">Belum absen hari ini.</div>
+      </div>
+    </section>
+
+    <section class="card" style="padding:20px;display:grid;gap:16px">
+      <h2 style="margin:0;font-size:1.05rem">Catat Absen</h2>
+      <div style="max-width:280px">
+        <label for="keterangan">Keterangan Absen</label>
+        <select id="keterangan">
+          <option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alfa</option>
+        </select>
+      </div>
+
+      <div id="cam-block">
+        <label>Foto Kehadiran (wajib untuk "Hadir")</label>
+        <div style="display:grid;gap:10px">
+          <video id="video" playsinline autoplay muted class="hide"></video>
+          <img id="shot" class="shot hide" alt="Foto absen dengan stempel waktu" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-dark" id="btn-cam-open">📷 Nyalakan Kamera</button>
+            <button type="button" class="btn" id="btn-cam-shot" disabled>Ambil Foto</button>
+            <button type="button" class="btn-ghost" id="btn-cam-reset">Ulangi</button>
+          </div>
+          <p class="muted" style="margin:0;font-size:12px">Foto otomatis diberi stempel tanggal, jam, dan ID karyawan.</p>
+        </div>
+      </div>
+
+      <div id="sakit-block" class="hide">
+        <label for="surat">Foto Surat Dokter (wajib untuk "Sakit")</label>
+        <div style="display:grid;gap:10px">
+          <input id="surat" type="file" accept="image/*" />
+          <img id="surat-prev" class="shot hide" alt="Pratinjau surat dokter" />
+          <p class="muted" style="margin:0;font-size:12px">Unggah foto/scan surat keterangan dokter.</p>
+        </div>
+      </div>
+
+      <div id="izin-block" class="hide">
+        <label for="alasan">Alasan Izin (wajib untuk "Izin")</label>
+        <textarea id="alasan" rows="3" maxlength="300" placeholder="Tuliskan alasan izin Anda..."></textarea>
+        <p class="muted" style="margin:6px 0 0;font-size:12px"><span id="alasan-count">0</span>/300 karakter</p>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="btn-masuk">✔ Absen Masuk</button>
+        <button class="btn-dark" id="btn-keluar" disabled>⏱ Absen Keluar</button>
+      </div>
+    </section>
+
+    <section class="card" style="padding:20px">
+      <h2 style="margin:0 0 12px;font-size:1.05rem">Riwayat Absensi Saya</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jam Masuk</th><th>Jam Keluar</th><th>Foto</th><th>Lampiran / Alasan</th></tr></thead>
+          <tbody id="tbody-mine"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ============ ADMIN ============ -->
+<main id="view-admin" class="hide">
+  <header class="brandbar">
+    <div class="wrap row">
+      <div>
+        <p style="margin:0;font-size:13px;opacity:.8">Panel Administrator</p>
+        <h1 style="margin:2px 0 0;font-size:1.15rem">ABSENSI HARIAN</h1>
+      </div>
+      <button class="btn-ghost" onclick="logout()">⏻ Keluar</button>
+    </div>
+  </header>
+  <div class="wrap" style="display:grid;gap:20px">
+    <section class="stats" id="admin-stats"></section>
+    <section class="card" style="padding:20px">
+      <div class="row" style="margin-bottom:12px">
+        <h2 style="margin:0;font-size:1.05rem">Semua Data Absensi</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="cari" placeholder="Cari ID / nama / tanggal" style="width:230px" />
+          <button class="btn-ghost" onclick="hapusSemua()">🗑 Hapus Semua</button>
+        </div>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Nama</th><th>Tanggal</th><th>Keterangan</th><th>Masuk</th><th>Keluar</th><th>Foto</th><th>Lampiran / Alasan</th><th></th></tr></thead>
+          <tbody id="tbody-all"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+/* ---------------- Data & util ---------------- */
+var RECORDS_KEY = "absensi.records.v1", SESSION_KEY = "absensi.session.v1", ADMIN_ID = "ADMIN";
+var pad = function (n) { return String(n).padStart(2, "0"); };
+function todayISO(d){ d=d||new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function jamSekarang(d){ d=d||new Date(); return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds()); }
+function formatTanggal(iso){ var p=iso.split("-"); return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); }
+function loadRecords(){ try{ return JSON.parse(localStorage.getItem(RECORDS_KEY)||"[]"); }catch(e){ return []; } }
+function saveRecords(r){ try{ localStorage.setItem(RECORDS_KEY, JSON.stringify(r)); }catch(e){} }
+function loadSession(){ try{ return JSON.parse(localStorage.getItem(SESSION_KEY)||"null"); }catch(e){ return null; } }
+function saveSession(s){ s? localStorage.setItem(SESSION_KEY, JSON.stringify(s)) : localStorage.removeItem(SESSION_KEY); }
+function recordKey(id,t){ return id+"__"+t; }
+function sortByNewest(rs){ return rs.slice().sort(function(a,b){ return a.tanggal===b.tanggal ? b.jamMasuk.localeCompare(a.jamMasuk) : b.tanggal.localeCompare(a.tanggal); }); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function extraCell(r){
+  if (r.surat) return '<a href="' + r.surat + '" target="_blank" rel="noopener" title="Lihat surat dokter"><img class="thumb" src="' + r.surat + '" alt="Surat dokter" /></a>';
+  if (r.alasan) return '<span title="' + esc(r.alasan) + '" style="white-space:normal;display:inline-block;max-width:220px">' + esc(r.alasan) + '</span>';
+  return "—";
+}
+function badge(k){ return '<span class="badge b-'+k+'">'+k+'</span>'; }
+
+var toastEl = document.getElementById("toast"), toastTimer;
+function toast(msg, isErr){
+  toastEl.textContent = msg; toastEl.className = "show" + (isErr ? " err" : "");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ toastEl.className = ""; }, 2800);
+}
+
+var records = loadRecords(), user = null, foto = null, stream = null, surat = null;
+
+/* ---------------- Navigasi view ---------------- */
+function show(id){
+  ["view-login","view-absen","view-admin"].forEach(function(v){
+    document.getElementById(v).classList.toggle("hide", v !== id);
+  });
+  window.scrollTo(0,0);
+}
+function logout(){ stopCam(); saveSession(null); user = null; show("view-login"); }
+
+/* ---------------- Login ---------------- */
+document.getElementById("form-login").addEventListener("submit", function(e){
+  e.preventDefault();
+  var id = document.getElementById("employeeId").value.trim().toUpperCase();
+  var nama = document.getElementById("nama").value.trim();
+  if (id.length < 3) return toast("ID karyawan minimal 3 karakter.", true);
+  var isAdmin = id === ADMIN_ID;
+  if (!isAdmin && nama.length < 2) return toast("Nama lengkap wajib diisi.", true);
+  user = { employeeId: id, nama: isAdmin ? "Administrator" : nama, isAdmin: isAdmin };
+  saveSession(user);
+  toast(isAdmin ? "Masuk sebagai admin." : "Selamat datang, " + nama + "!");
+  enter();
+});
+
+function enter(){
+  records = loadRecords();
+  if (user.isAdmin){ renderAdmin(); show("view-admin"); }
+  else {
+    document.getElementById("u-id").textContent = user.employeeId;
+    document.getElementById("u-nama").textContent = user.nama;
+    document.getElementById("tgl-hari-ini").textContent = formatTanggal(todayISO());
+    renderAbsen(); show("view-absen");
+  }
+}
+
+/* ---------------- Kamera + stempel waktu ---------------- */
+var video = document.getElementById("video"), shot = document.getElementById("shot");
+var btnOpen = document.getElementById("btn-cam-open"), btnShot = document.getElementById("btn-cam-shot");
+
+btnOpen.addEventListener("click", async function(){
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 640, height: 480 }, audio: false });
+    video.srcObject = stream; video.classList.remove("hide"); shot.classList.add("hide");
+    btnShot.disabled = false; btnOpen.disabled = true;
+  }catch(err){ toast("Tidak bisa mengakses kamera. Izinkan akses kamera di browser.", true); }
+});
+
+btnShot.addEventListener("click", function(){
+  var w = video.videoWidth || 640, h = video.videoHeight || 480;
+  var c = document.createElement("canvas"); c.width = w; c.height = h;
+  var ctx = c.getContext("2d");
+  ctx.drawImage(video, 0, 0, w, h);
+  // stempel waktu
+  var t1 = formatTanggal(todayISO()) + "  " + jamSekarang();
+  var t2 = "ID: " + (user ? user.employeeId : "-") + " • ABSENSI HARIAN";
+  ctx.fillStyle = "rgba(15,42,67,.72)";
+  ctx.fillRect(0, h - 62, w, 62);
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold " + Math.round(w * 0.038) + "px 'Plus Jakarta Sans', sans-serif";
+  ctx.fillText(t1, 14, h - 36);
+  ctx.font = Math.round(w * 0.03) + "px 'Inter Tight', sans-serif";
+  ctx.fillText(t2, 14, h - 14);
+  foto = c.toDataURL("image/jpeg", 0.75);
+  shot.src = foto; shot.classList.remove("hide"); video.classList.add("hide");
+  stopCam(); btnShot.disabled = true; btnOpen.disabled = false;
+  toast("Foto tersimpan dengan stempel waktu.");
+});
+
+document.getElementById("btn-cam-reset").addEventListener("click", function(){
+  foto = null; shot.classList.add("hide"); shot.removeAttribute("src");
+  video.classList.add("hide"); stopCam(); btnShot.disabled = true; btnOpen.disabled = false;
+});
+
+function stopCam(){ if (stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; } }
+
+document.getElementById("keterangan").addEventListener("change", function(){
+  document.getElementById("cam-block").classList.toggle("hide", this.value !== "Hadir");
+  document.getElementById("sakit-block").classList.toggle("hide", this.value !== "Sakit");
+  document.getElementById("izin-block").classList.toggle("hide", this.value !== "Izin");
+});
+
+/* ---------------- Surat dokter (Sakit) ---------------- */
+document.getElementById("surat").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  var prev = document.getElementById("surat-prev");
+  if (!f){ surat = null; prev.classList.add("hide"); prev.removeAttribute("src"); return; }
+  if (f.size > 4 * 1024 * 1024){ this.value = ""; surat = null; prev.classList.add("hide"); return toast("Ukuran file maksimal 4MB.", true); }
+  var fr = new FileReader();
+  fr.onload = function(){ surat = fr.result; prev.src = surat; prev.classList.remove("hide"); toast("Surat dokter terlampir."); };
+  fr.onerror = function(){ toast("Gagal membaca file.", true); };
+  fr.readAsDataURL(f);
+});
+
+/* ---------------- Alasan izin ---------------- */
+document.getElementById("alasan").addEventListener("input", function(){
+  document.getElementById("alasan-count").textContent = this.value.length;
+});
+
+/* ---------------- Absen masuk / keluar ---------------- */
+document.getElementById("btn-masuk").addEventListener("click", function(){
+  if (!user) return;
+  var ket = document.getElementById("keterangan").value;
+  var alasan = document.getElementById("alasan").value.trim();
+  if (ket === "Hadir" && !foto) return toast("Ambil foto terlebih dahulu untuk keterangan Hadir.", true);
+  if (ket === "Sakit" && !surat) return toast("Unggah foto surat dokter untuk keterangan Sakit.", true);
+  if (ket === "Izin" && alasan.length < 5) return toast("Tuliskan alasan izin (minimal 5 karakter).", true);
+  var today = todayISO(), jam = jamSekarang();
+  var rec = { key: recordKey(user.employeeId, today), employeeId: user.employeeId, nama: user.nama,
+              tanggal: today, keterangan: ket, jamMasuk: jam, jamKeluar: null, foto: ket === "Hadir" ? foto : null,
+              surat: ket === "Sakit" ? surat : null, alasan: ket === "Izin" ? alasan : null };
+  records = records.filter(function(r){ return r.key !== rec.key; }).concat([rec]);
+  saveRecords(records);
+  foto = null; document.getElementById("btn-cam-reset").click();
+  surat = null; document.getElementById("surat").value = "";
+  var sp = document.getElementById("surat-prev"); sp.classList.add("hide"); sp.removeAttribute("src");
+  document.getElementById("alasan").value = ""; document.getElementById("alasan-count").textContent = "0";
+  renderAbsen(); toast("Absen masuk tercatat pukul " + jam + ".");
+});
+
+document.getElementById("btn-keluar").addEventListener("click", function(){
+  var k = recordKey(user.employeeId, todayISO()), jam = jamSekarang(), found = false;
+  records = records.map(function(r){ if (r.key === k){ found = true; return Object.assign({}, r, { jamKeluar: jam }); } return r; });
+  if (!found) return toast("Absen masuk dulu sebelum absen keluar.", true);
+  saveRecords(records); renderAbsen(); toast("Absen keluar tercatat pukul " + jam + ".");
+});
+
+/* ---------------- Render karyawan ---------------- */
+function renderAbsen(){
+  var today = todayISO();
+  var rec = records.filter(function(r){ return r.key === recordKey(user.employeeId, today); })[0];
+  var st = document.getElementById("status-hari-ini");
+  if (!rec) st.innerHTML = "Belum absen hari ini.";
+  else st.innerHTML = badge(rec.keterangan) + ' &nbsp;Masuk <b>' + rec.jamMasuk + "</b>" +
+      (rec.jamKeluar ? " • Keluar <b>" + rec.jamKeluar + "</b>" : " • belum absen keluar");
+  document.getElementById("btn-keluar").disabled = !rec || !!rec.jamKeluar;
+
+  var mine = sortByNewest(records.filter(function(r){ return r.employeeId === user.employeeId; }));
+  document.getElementById("tbody-mine").innerHTML = mine.length
+    ? mine.map(function(r){
+        return "<tr><td>" + formatTanggal(r.tanggal) + "</td><td>" + badge(r.keterangan) + "</td><td>" +
+          r.jamMasuk + "</td><td>" + (r.jamKeluar || "—") + "</td><td>" +
+          (r.foto ? '<img class="thumb" src="' + r.foto + '" alt="Foto absen ' + esc(r.tanggal) + '" />' : "—") + "</td><td>" + extraCell(r) + "</td></tr>";
+      }).join("")
+    : '<tr><td colspan="6" class="muted">Belum ada riwayat absensi.</td></tr>';
+}
+
+/* ---------------- Render admin ---------------- */
+function renderAdmin(){
+  var q = document.getElementById("cari").value.trim().toLowerCase();
+  var all = sortByNewest(records);
+  var today = todayISO();
+  var counts = { Hadir: 0, Izin: 0, Sakit: 0, Alfa: 0 };
+  all.forEach(function(r){ if (r.tanggal === today) counts[r.keterangan]++; });
+  document.getElementById("admin-stats").innerHTML =
+    '<div class="stat"><span class="muted" style="font-size:12px">Total Data</span><b>' + all.length + "</b></div>" +
+    ["Hadir","Izin","Sakit","Alfa"].map(function(k){
+      return '<div class="stat"><span class="muted" style="font-size:12px">' + k + ' Hari Ini</span><b style="color:var(--' + k.toLowerCase() + ')">' + counts[k] + "</b></div>";
+    }).join("");
+
+  var rows = all.filter(function(r){
+    return !q || (r.employeeId + " " + r.nama + " " + r.tanggal).toLowerCase().indexOf(q) > -1;
+  });
+  document.getElementById("tbody-all").innerHTML = rows.length
+    ? rows.map(function(r){
+        return "<tr><td><b>" + esc(r.employeeId) + "</b></td><td>" + esc(r.nama) + "</td><td>" + formatTanggal(r.tanggal) +
+          "</td><td>" + badge(r.keterangan) + "</td><td>" + r.jamMasuk + "</td><td>" + (r.jamKeluar || "—") + "</td><td>" +
+          (r.foto ? '<img class="thumb" src="' + r.foto + '" alt="Foto absen ' + esc(r.nama) + '" />' : "—") +
+          "</td><td>" + extraCell(r) +
+          '</td><td><button class="btn-ghost" style="padding:6px 10px" onclick="hapus(\'' + esc(r.key) + '\')">Hapus</button></td></tr>';
+      }).join("")
+    : '<tr><td colspan="9" class="muted">Tidak ada data absensi.</td></tr>';
+}
+document.getElementById("cari").addEventListener("input", renderAdmin);
+function hapus(key){ records = records.filter(function(r){ return r.key !== key; }); saveRecords(records); renderAdmin(); toast("Data absensi dihapus."); }
+function hapusSemua(){ if (!confirm("Hapus semua data absensi?")) return; records = []; saveRecords(records); renderAdmin(); toast("Semua data dihapus."); }
+
+/* ---------------- Jam live & auto login ---------------- */
+setInterval(function(){ document.getElementById("jam-live").textContent = jamSekarang(); }, 1000);
+document.getElementById("jam-live").textContent = jamSekarang();
+(function(){ var s = loadSession(); if (s){ user = s; enter(); } })();
+</script>
+</body>
+</html>
